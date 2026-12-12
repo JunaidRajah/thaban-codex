@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THABAN — The City of the Eternal Horizon | DM Codex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-crest" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="38" height="38">
+            <defs>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f3d27a"/>
+                <stop offset="50%" stop-color="#d4a243"/>
+                <stop offset="100%" stop-color="#8c6218"/>
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="29" fill="none" stroke="url(#goldGrad)" stroke-width="2"/>
+            <path d="M10 34 L54 34" stroke="#4cc9f0" stroke-width="1.5" stroke-dasharray="2 2"/>
+            <polygon points="32,12 48,34 16,34" fill="url(#goldGrad)" opacity="0.9"/>
+            <polygon points="32,54 46,35 18,35" fill="url(#goldGrad)" opacity="0.28"/>
+            <circle cx="32" cy="27" r="3" fill="#0d1117"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">THABAN</div>
+          <div class="brand-sub">DM City Codex · 5e</div>
+        </div>
+        <button class="icon-btn mobile-only" id="closeSidebarBtn" aria-label="Close Menu">✕</button>
+      </div>
+
+      <nav class="nav-scroll" aria-label="Codex Sections">
+        <div class="nav-group">
+          <div class="nav-group-label">City Atlas</div>
+          <button class="nav-item active" data-view="overview">
+            <span class="nav-icon">◈</span><span>City Overview</span>
+          </button>
+          <button class="nav-item" data-view="map">
+            <span class="nav-icon">◐</span><span>Interactive Map</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">Locations &amp; Realms</div>
+          <button class="nav-item" data-view="districts">
+            <span class="nav-icon">⬡</span><span>Districts</span>
+            <span class="nav-count" id="count-districts">8</span>
+          </button>
+          <button class="nav-item" data-view="flagships">
+            <span class="nav-icon">▲</span><span>Flagship Hubs</span>
+            <span class="nav-count" id="count-flagships">6</span>
+          </button>
+          <button class="nav-item" data-view="shops">
+            <span class="nav-icon">⚖</span><span>Shops &amp; Trade</span>
+            <span class="nav-count" id="count-shops">122</span>
+          </button>
+          <button class="nav-item" data-view="places">
+            <span class="nav-icon">❖</span><span>Places &amp; Services</span>
+            <span class="nav-count" id="count-places">118</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">People &amp; Power</div>
+          <button class="nav-item" data-view="npcs">
+            <span class="nav-icon">♛</span><span>Key Figures (NPCs)</span>
+            <span class="nav-count" id="count-npcs">123</span>
+          </button>
+          <button class="nav-item" data-view="organisations">
+            <span class="nav-icon">⚔</span><span>Organisations</span>
+            <span class="nav-count" id="count-orgs">28</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">At The Table</div>
+          <button class="nav-item" data-view="ledger">
+            <span class="nav-icon">🪙</span><span>Market &amp; Magic Ledger</span>
+            <span class="nav-count" id="count-items">61</span>
+          </button>
+          <button class="nav-item" data-view="toolkit">
+            <span class="nav-icon">🎲</span><span>DM Toolkit &amp; Life</span>
+            <span class="nav-count" id="count-hooks">48</span>
+          </button>
+          <button class="nav-item" data-view="gazetteer">
+            <span class="nav-icon">📜</span><span>Source Gazetteer</span>
+            <span class="nav-count" id="count-chapters">34</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="party-badge">Calibrated for Level 11 Party</div>
+        <div class="source-meta" id="sourceMeta">4,706 lines consolidated</div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="openSidebarBtn" aria-label="Open Navigation">☰</button>
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input
+              type="search"
+              id="globalSearchInput"
+              placeholder="Search districts, NPCs, shops, magic items, hooks, Kaluun... (Ctrl+K)"
+              autocomplete="off"
+            />
+            <button class="clear-search-btn hidden" id="clearSearchBtn" title="Clear search">✕</button>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button class="time-pill" id="timeCycleBtn" title="Click to advance Thaban's daily rhythm">
+            <span class="time-dot"></span>
+            <span id="timeLabel">Morning — The City Awakens</span>
+          </button>
+          <button class="action-pill" id="toggleArtBtn" title="Toggle reference artwork previews from Thaban.md">
+            <span>🖼</span><span class="hide-sm">Ref Art: <strong id="artStateLabel">Off</strong></span>
+          </button>
+          <button class="action-pill" id="themeToggleBtn" title="Switch between Obsidian Tome & Desert Parchment themes">
+            <span id="themeIcon">☀</span><span class="hide-sm" id="themeLabel">Parchment</span>
+          </button>
+          <button class="action-pill accent-pill" id="toggleTrayBtn" title="Open DM Session Pinboard & Scratchpad">
+            <span>📌</span><span>DM Tray</span><span class="pin-badge" id="pinCountBadge">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Active Time-of-Day Status Banner -->
+      <div class="rhythm-strip" id="rhythmStrip">
+        <span class="rhythm-tag">City Rhythm</span>
+        <span id="rhythmDescription">Shops open, government offices begin operating, schools receive students, and markets become increasingly crowded.</span>
+      </div>
+
+      <!-- Omni-Search Dropdown / Overlay Panel -->
+      <section class="search-results-panel hidden" id="searchResultsPanel" aria-live="polite"></section>
+
+      <!-- Main Dynamic View Canvas -->
+      <main class="view-container" id="viewContainer"></main>
+    </div>
+
+    <!-- Collapsible Right DM Session Tray -->
+    <aside class="dm-tray hidden" id="dmTray">
+      <div class="tray-header">
+        <div>
+          <h3>DM Session Tray</h3>
+          <p class="muted small">Saved locally in browser</p>
+        </div>
+        <button class="icon-btn" id="closeTrayBtn" aria-label="Close DM Tray">✕</button>
+      </div>
+
+      <div class="tray-section">
+        <div class="tray-section-title">
+          <span>Quick Encounter Roll</span>
+          <select id="trayDistrictSelect" class="compact-select"></select>
+        </div>
+        <button class="btn-gold full-width" id="trayRollEncounterBtn">🎲 Roll Spontaneous Encounter</button>
+        <div id="trayEncounterResult" class="tray-encounter-box hidden"></div>
+      </div>
+
+      <div class="tray-section">
+        <div class="tray-section-title">
+          <span>Pinned Codex Cards</span>
+          <button class="text-btn" id="clearPinsBtn">Clear</button>
+        </div>
+        <div id="pinnedList" class="pinned-list"></div>
+      </div>
+
+      <div class="tray-section flex-grow">
+        <div class="tray-section-title">
+          <span>Session Scratchpad</span>
+          <span class="muted small" id="notesSavedIndicator">Saved</span>
+        </div>
+        <textarea
+          id="dmScratchpad"
+          class="scratchpad"
+          placeholder="Track party Sikke chips, Fizola commissions, Ta-Ain debts, active rumours, initiative notes..."
+        ></textarea>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Universal Cross-Linked Entity Detail Modal -->
+  <div class="modal-backdrop hidden" id="detailModalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet" id="detailModalSheet">
+      <div class="modal-header">
+        <div id="modalBreadcrumbs" class="modal-breadcrumbs"></div>
+        <div class="modal-actions">
+          <button class="action-pill" id="modalPinBtn">📌 Pin</button>
+          <button class="icon-btn" id="closeModalBtn" aria-label="Close modal">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <script src="codex-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
