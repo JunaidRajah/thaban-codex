@@ -621,6 +621,7 @@
   }
 
   // -------------------------------------------------------------------------
+  // View 2: Interactive Semicircular SVG Map of Thaban
   // View 2: Interactive City Atlas of Thaban (All 246 Pins, Roads, Pan & Zoom)
   // -------------------------------------------------------------------------
   const MAP_W = 2400;
@@ -1294,6 +1295,8 @@
   }
 
   function renderMapView(container) {
+    const selectedDist = DISTRICT_MAP.get(state.mapSelectedId) || FLAGSHIP_MAP.get(state.mapSelectedId);
+    const mirrorOpacity = state.mapMirrorKaluun ? '0.32' : '0.06';
     const mv = state.mapView;
     const atlas = buildMapAtlasData();
     const selectedEntity = lookupEntity(state.mapSelectedId);
@@ -1312,13 +1315,17 @@
     const labelForceClass = mv.alwaysShowLabels ? 'force-all-labels' : '';
 
     container.innerHTML = `
+      <div class="section-header">
       <div class="section-header" style="margin-bottom:10px;">
         <div>
+          <h1 class="section-title">Interactive Atlas of Thaban</h1>
+          <div class="muted small">180° southern semicircle below the Kaluun · Click any ring, district, or landmark pin</div>
           <h1 class="section-title">Interactive City Atlas of Thaban</h1>
           <div class="muted small">All ${atlas.nodes.length} mapped locations (${CODEX.flagships.length} flagships · ${CODEX.shops.length} shops · ${CODEX.places.length} places) &amp; ${CITY_ROADS.length} named avenues · Scroll to zoom, drag to pan, hover for details, click to open</div>
         </div>
         <div class="badge-row">
           <button type="button" class="action-pill" id="toggleKaluunMirrorBtn">
+            ◈ Kaluun Reflection: <strong>${state.mapMirrorKaluun ? 'Visible' : 'Dimmed'}</strong>
             ◈ Kaluun Mirror: <strong>${state.mapMirrorKaluun ? 'On' : 'Dim'}</strong>
           </button>
           <button type="button" class="action-pill" id="toggleMapFullscreenBtn">
@@ -1327,8 +1334,14 @@
         </div>
       </div>
 
+      <div class="map-layout">
       <div class="map-layout ${mv.fullscreen ? 'map-fullscreen' : ''}" id="mapLayout">
         <div class="map-frame">
+          <div class="map-controls">
+            <div class="badge-row">
+              <span class="badge badge-lapis">North Horizon: The Kaluun</span>
+              <span class="badge badge-gold">Concentric Rings: Qalea → Daloh → Bazaar/Irowa/Rihtan → Mirabi/Lusali</span>
+              <span class="badge badge-turquoise">SW Entry: River Hykan</span>
           <div class="map-toolbar">
             <div class="map-toolbar-row">
               <div class="map-quick-jump">
@@ -1366,6 +1379,23 @@
             </div>
           </div>
 
+          <svg viewBox="0 0 900 580" class="thaban-svg" role="img" aria-label="Interactive Map of Thaban">
+            <defs>
+              <radialGradient id="desertBg" cx="50%" cy="22%" r="75%">
+                <stop offset="0%" stop-color="#221c15"/>
+                <stop offset="65%" stop-color="#171410"/>
+                <stop offset="100%" stop-color="#0e0d0b"/>
+              </radialGradient>
+              <linearGradient id="kaluunGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#38b2ac" stop-opacity="0.1"/>
+                <stop offset="50%" stop-color="#7dd3fc" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#38b2ac" stop-opacity="0.1"/>
+              </linearGradient>
+              <linearGradient id="kaluunSky" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#090d14"/>
+                <stop offset="100%" stop-color="#112233"/>
+              </linearGradient>
+            </defs>
           <div class="map-viewport ${zoomClass} ${labelForceClass}" id="mapViewport">
             <div class="map-zoom-controls">
               <button type="button" class="map-zoom-btn" id="mapZoomInBtn" title="Zoom In">+</button>
@@ -1374,8 +1404,19 @@
               <button type="button" class="map-zoom-btn" id="mapZoomResetBtn" title="Reset Map View">Reset</button>
             </div>
 
+            <!-- Background -->
+            <rect width="900" height="580" fill="url(#desertBg)"/>
+            <rect x="0" y="0" width="900" height="125" fill="url(#kaluunSky)"/>
             <div class="map-hover-tooltip hidden" id="mapHoverTooltip"></div>
 
+            <!-- Mirrored Kaluun Reflection above Horizon (y=125) -->
+            <g opacity="${mirrorOpacity}" pointer-events="none">
+              <path d="M 110,125 A 340,340 0 0,1 790,125 Z" fill="none" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <path d="M 190,125 A 260,260 0 0,1 710,125 Z" fill="none" stroke="#60a5fa" stroke-width="1.2" stroke-dasharray="3 4"/>
+              <path d="M 290,125 A 160,160 0 0,1 610,125 Z" fill="none" stroke="#60a5fa" stroke-width="1.2"/>
+              <polygon points="450,55 505,125 395,125" fill="#93c5fd" opacity="0.28"/>
+              <text x="450" y="34" text-anchor="middle" fill="#7dd3fc" font-family="Cinzel, serif" font-size="13" letter-spacing="3">ALTERED MIRRORED THABAN (BEYOND THE KALUUN)</text>
+            </g>
             <svg viewBox="0 0 ${MAP_W} ${MAP_H}" class="thaban-svg" id="thabanMapSvg" role="img" aria-label="Interactive City Atlas of Thaban">
               <defs>
                 <radialGradient id="desertGround" cx="50%" cy="22%" r="80%">
@@ -1400,11 +1441,24 @@
                 </pattern>
               </defs>
 
+            <!-- Kibli Agricultural Belt (Southern Perimeter) -->
+            <g class="map-zone" data-map-pick="kibli">
+              <path d="M 60,125 L 840,125 L 885,565 L 15,565 Z" fill="#182a1e" opacity="0.52"/>
+              <text x="450" y="544" text-anchor="middle" fill="#6ee7b7" font-family="Cinzel, serif" font-size="15" font-weight="700" letter-spacing="2">KIBLI — FERTILE AGRICULTURAL FIELDS</text>
+              <text x="200" y="516" text-anchor="middle" fill="#86efac" font-size="11">Qamh Fields · Nakhil (Palms)</text>
+              <text x="700" y="516" text-anchor="middle" fill="#86efac" font-size="11">Bustan Al-Rumman · Al-Khadra</text>
+            </g>
               <g id="mapCameraGroup" transform="translate(${mv.tx}, ${mv.ty}) scale(${mv.scale})">
                 <!-- Base Desert & Kaluun Sky -->
                 <rect x="-400" y="-400" width="${MAP_W + 800}" height="${MAP_H + 800}" fill="url(#desertGround)"/>
                 <rect x="-400" y="-400" width="${MAP_W + 800}" height="700" fill="url(#kaluunSkyGrad)"/>
 
+            <!-- River Hykan & Channels entering from SW -->
+            <path d="M 35,555 Q 150,490 250,460 T 450,400 T 680,455 T 845,515" fill="none" stroke="#2563eb" stroke-width="9" opacity="0.72"/>
+            <path d="M 190,480 Q 260,360 360,260 T 450,180" fill="none" stroke="#38bdf8" stroke-width="4" opacity="0.58"/>
+            <path d="M 450,400 L 450,240" fill="none" stroke="#38bdf8" stroke-width="3.5" opacity="0.55"/>
+            <path d="M 520,405 Q 580,340 620,250" fill="none" stroke="#38bdf8" stroke-width="3" opacity="0.5"/>
+            <text x="95" y="535" fill="#60a5fa" font-size="11" font-weight="700">River Hykan ↗</text>
                 <!-- Mirrored Kaluun Reflection (North of y=300) -->
                 <g opacity="${mirrorOpacity}" pointer-events="none">
                   <path d="${sectorPath(1045, 780, 180, 360)}" fill="none" stroke="#60a5fa" stroke-width="2" stroke-dasharray="10 8"/>
@@ -1416,6 +1470,13 @@
                   <text x="1200" y="95" text-anchor="middle" fill="#93c5fd" font-family="Cinzel, serif" font-size="28" letter-spacing="7">INWARDLY MIRRORED THABAN (THE KALUUN REFLECTION)</text>
                 </g>
 
+            <!-- OUTER RING (R = 340, center 450,125): Mirabi (West 90°) & Lusali (East 90°) -->
+            <!-- Mirabi: left 90 degrees (from angle 180° left to 90° bottom -> x:110..450) -->
+            <path class="map-zone" data-map-pick="mirabi"
+              d="M 110,125 A 340,340 0 0,0 450,465 L 450,385 A 260,260 0 0,1 190,125 Z"
+              fill="#6b4423" fill-opacity="0.78" stroke="#d4a243" stroke-width="1.5"/>
+            <text x="235" y="335" text-anchor="middle" fill="#fde68a" font-family="Cinzel, serif" font-size="15" font-weight="700" pointer-events="none">MIRABI</text>
+            <text x="235" y="352" text-anchor="middle" fill="#e5d3b3" font-size="10.5" pointer-events="none">Western Outer City</text>
                 <!-- Kibli Agricultural Belt -->
                 <g class="map-zone" data-map-pick="kibli">
                   <path d="M 100,300 L 2300,300 L 2360,1625 L 40,1625 Z" fill="#132318" opacity="0.72"/>
@@ -1424,6 +1485,12 @@
                   <rect x="1520" y="1335" width="560" height="225" rx="28" fill="#193927" opacity="0.45" stroke="#34d399" stroke-opacity="0.25"/>
                 </g>
 
+            <!-- Lusali: right 90 degrees -->
+            <path class="map-zone" data-map-pick="lusali"
+              d="M 450,465 A 340,340 0 0,0 790,125 L 710,125 A 260,260 0 0,1 450,385 Z"
+              fill="#5c4d21" fill-opacity="0.78" stroke="#d4a243" stroke-width="1.5"/>
+            <text x="665" y="335" text-anchor="middle" fill="#fde68a" font-family="Cinzel, serif" font-size="15" font-weight="700" pointer-events="none">LUSALI</text>
+            <text x="665" y="352" text-anchor="middle" fill="#e5d3b3" font-size="10.5" pointer-events="none">Eastern Outer City</text>
                 <!-- OUTER RING: Mirabi (West 91..178) & Lusali (East 2..89) -->
                 <g class="map-zone" data-map-pick="mirabi">
                   <path d="${sectorPath(1045, 775, 90.2, 178)}" fill="#57371d" fill-opacity="0.78" stroke="#d4a243" stroke-width="2.5"/>
@@ -1434,6 +1501,13 @@
                   <path d="${sectorPath(1045, 775, 2, 89.8)}" fill="url(#cityBlocksPattern)" opacity="0.85"/>
                 </g>
 
+            <!-- MIDDLE RING (R = 260 down to 165): Rihtan (West), Junta Bazaar (Center), Irowa (East) -->
+            <!-- Rihtan: 180° to 120° (x:190..320) -->
+            <path class="map-zone" data-map-pick="rihtan"
+              d="M 190,125 A 260,260 0 0,0 320,350 L 367,268 A 165,165 0 0,1 285,125 Z"
+              fill="#7c3a2d" fill-opacity="0.82" stroke="#d4a243" stroke-width="1.5"/>
+            <text x="275" y="232" text-anchor="middle" fill="#fed7aa" font-family="Cinzel, serif" font-size="13.5" font-weight="700" pointer-events="none">RIHTAN</text>
+            <text x="275" y="247" text-anchor="middle" fill="#f5d0b5" font-size="10" pointer-events="none">Artisan West</text>
                 <!-- MIDDLE RING: Rihtan (124..178), Junta Bazaar (56..124), Irowa (2..56) -->
                 <g class="map-zone" data-map-pick="rihtan">
                   <path d="${sectorPath(775, 475, 124, 178)}" fill="#662e23" fill-opacity="0.82" stroke="#d4a243" stroke-width="2.5"/>
@@ -1448,17 +1522,34 @@
                   <path d="${sectorPath(775, 475, 2, 56)}" fill="url(#cityBlocksPattern)" opacity="0.9"/>
                 </g>
 
+            <!-- Junta Bazaar: 120° to 60° (central commercial wedge) -->
+            <path class="map-zone" data-map-pick="junta-bazaar"
+              d="M 320,350 A 260,260 0 0,0 580,350 L 533,268 A 165,165 0 0,1 367,268 Z"
+              fill="#9a6b1f" fill-opacity="0.86" stroke="#f2cb72" stroke-width="2"/>
+            <text x="450" y="323" text-anchor="middle" fill="#fffbeb" font-family="Cinzel, serif" font-size="14" font-weight="800" pointer-events="none">JUNTA BAZAAR</text>
+            <text x="450" y="338" text-anchor="middle" fill="#fef3c7" font-size="10" pointer-events="none">Commercial Heart</text>
                 <!-- INNER MIDDLE RING: Daloh (2..178) -->
                 <g class="map-zone" data-map-pick="daloh">
                   <path d="${sectorPath(475, 305, 2, 178)}" fill="#1f3b4a" fill-opacity="0.88" stroke="#d4a243" stroke-width="2.5"/>
                   <path d="${sectorPath(475, 305, 2, 178)}" fill="url(#cityBlocksPattern)" opacity="0.6"/>
                 </g>
 
+            <!-- Irowa: 60° to 0° -->
+            <path class="map-zone" data-map-pick="irowa"
+              d="M 580,350 A 260,260 0 0,0 710,125 L 615,125 A 165,165 0 0,1 533,268 Z"
+              fill="#2e5c4f" fill-opacity="0.82" stroke="#d4a243" stroke-width="1.5"/>
+            <text x="625" y="232" text-anchor="middle" fill="#ccfbf1" font-family="Cinzel, serif" font-size="13.5" font-weight="700" pointer-events="none">IROWA</text>
+            <text x="625" y="247" text-anchor="middle" fill="#a7f3d0" font-size="10" pointer-events="none">Eastern Gardens</text>
                 <!-- INNER RING: Qalea (2..178) -->
                 <g class="map-zone" data-map-pick="qalea">
                   <path d="${sectorPath(305, 0, 2, 178)}" fill="#352814" fill-opacity="0.94" stroke="#f2cb72" stroke-width="3"/>
                 </g>
 
+            <!-- INNER MIDDLE RING (R = 165 down to 105): Daloh -->
+            <path class="map-zone" data-map-pick="daloh"
+              d="M 285,125 A 165,165 0 0,0 615,125 L 555,125 A 105,105 0 0,1 345,125 Z"
+              fill="#2b4c5e" fill-opacity="0.88" stroke="#d4a243" stroke-width="1.5"/>
+            <text x="450" y="266" text-anchor="middle" fill="#bae6fd" font-family="Cinzel, serif" font-size="12.5" font-weight="700" pointer-events="none">DALOH — Gardens of the Wealthy</text>
                 <!-- The First Oasis Architectural Ring in Junta Bazaar Center -->
                 <g pointer-events="none">
                   <circle cx="1200" cy="925" r="108" fill="#134e4a" fill-opacity="0.55" stroke="#5eead4" stroke-width="2.5"/>
@@ -1466,6 +1557,11 @@
                   <circle cx="1200" cy="925" r="26" fill="#2dd4bf" fill-opacity="0.32" stroke="#99f6e4" stroke-width="1.5"/>
                 </g>
 
+            <!-- INNER RING (R = 105): Qalea -->
+            <path class="map-zone" data-map-pick="qalea"
+              d="M 345,125 A 105,105 0 0,0 555,125 Z"
+              fill="#3d2f18" fill-opacity="0.94" stroke="#f2cb72" stroke-width="2"/>
+            <text x="450" y="206" text-anchor="middle" fill="#fde68a" font-family="Cinzel, serif" font-size="13" font-weight="800" pointer-events="none">QALEA</text>
                 <!-- River Hykan & Principal Channels -->
                 <g pointer-events="none">
                   <!-- Main SW River Hykan Trunk -->
@@ -1483,6 +1579,11 @@
                   <path d="M 1640,1445 Q 1700,1320 1830,1235" fill="none" stroke="#38bdf8" stroke-width="7" opacity="0.62"/>
                 </g>
 
+            <!-- The Mansara Pyramid (split along Kaluun axis y=125) -->
+            <g class="map-zone" data-map-pick="flagship-mansara">
+              <polygon points="450,185 505,125 395,125" fill="#d4a243" stroke="#fffbeb" stroke-width="1.5"/>
+              <text x="450" y="148" text-anchor="middle" fill="#111" font-family="Cinzel, serif" font-size="10.5" font-weight="800" pointer-events="none">MANSARA</text>
+            </g>
                 <!-- City Road Network Layer -->
                 ${
                   mv.showRoads
@@ -1505,6 +1606,9 @@
                     : ''
                 }
 
+            <!-- The Kaluun Horizon Line -->
+            <line x1="20" y1="125" x2="880" y2="125" stroke="url(#kaluunGlow)" stroke-width="4"/>
+            <text x="150" y="116" fill="#7dd3fc" font-family="Cinzel, serif" font-size="11.5" font-weight="700" letter-spacing="1.5">THE KALUUN (IMPASSABLE REFLECTIVE HORIZON)</text>
                 <!-- The Mansara Pyramid (Exact Center Split by Kaluun) -->
                 <g class="map-zone" data-map-pick="flagship-mansara">
                   <polygon points="1200,408 1305,300 1095,300" fill="#d4a243" stroke="#fffbeb" stroke-width="3"/>
@@ -1512,6 +1616,42 @@
                   <text x="1200" y="330" text-anchor="middle" fill="#111" font-family="Cinzel, serif" font-size="16" font-weight="800" pointer-events="none">THE MANSARA</text>
                 </g>
 
+            <!-- Interactive Landmark Pins -->
+            <!-- First Oasis -->
+            <g class="map-pin" data-map-pick="flagship-first-oasis">
+              <circle cx="450" cy="303" r="10" fill="#14b8a6" stroke="#fde68a" stroke-width="1.8"/>
+              <text x="450" y="307" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">✦</text>
+              <title>The First Oasis (Fizola)</title>
+            </g>
+            <!-- Sun Gate -->
+            <g class="map-pin" data-map-pick="landmark-sun-gate">
+              <rect x="441" y="376" width="18" height="14" rx="3" fill="#d4a243" stroke="#111" stroke-width="1.5"/>
+              <text x="450" y="405" text-anchor="middle" fill="#fef3c7" font-size="10" font-weight="700">Sun Gate</text>
+              <title>The Sun Gate &amp; House of the Sun</title>
+            </g>
+            <!-- Golden Tomb (Eastern Approach to Mansara) -->
+            <g class="map-pin" data-map-pick="flagship-golden-tomb">
+              <circle cx="520" cy="160" r="9" fill="#eab308" stroke="#111" stroke-width="1.5"/>
+              <text x="520" y="163.5" text-anchor="middle" fill="#111" font-size="10" font-weight="800">★</text>
+              <text x="534" y="164" fill="#fef08a" font-size="9.5" font-weight="700">Golden Tomb</text>
+              <title>The Golden Tomb of Kirva Milami</title>
+            </g>
+            <!-- Alatal (Ta-Ain) -->
+            <g class="map-pin" data-map-pick="flagship-alatal">
+              <circle cx="382" cy="152" r="8" fill="#6366f1" stroke="#e0e7ff" stroke-width="1.5"/>
+              <text x="369" y="155" text-anchor="end" fill="#c7d2fe" font-size="9.5" font-weight="700">Alatal</text>
+            </g>
+            <!-- Harba (Ta-Yadii) -->
+            <g class="map-pin" data-map-pick="flagship-harba">
+              <circle cx="406" cy="186" r="8" fill="#10b981" stroke="#d1fae5" stroke-width="1.5"/>
+              <text x="394" y="191" text-anchor="end" fill="#a7f3d0" font-size="9.5" font-weight="700">Harba</text>
+            </g>
+            <!-- Sulta (Ta-Sahar) -->
+            <g class="map-pin" data-map-pick="flagship-sulta">
+              <circle cx="496" cy="192" r="8" fill="#ef4444" stroke="#fee2e2" stroke-width="1.5"/>
+              <text x="508" y="196" fill="#fecaca" font-size="9.5" font-weight="700">Sulta</text>
+            </g>
+          </svg>
                 <!-- The Kaluun Horizon Line -->
                 <line x1="-200" y1="300" x2="${MAP_W + 200}" y2="300" stroke="url(#kaluunLineGrad)" stroke-width="6" pointer-events="none"/>
                 <text x="410" y="286" fill="#7dd3fc" font-family="Cinzel, serif" font-size="18" font-weight="700" letter-spacing="3" pointer-events="none">THE KALUUN — IMPASSABLE REFLECTIVE HORIZON</text>
@@ -1569,6 +1709,10 @@
           </div>
         </div>
 
+        <!-- Map Inspector Sidebar -->
+        <div class="card" id="mapInspectorCard">
+          ${renderMapInspectorHtml(selectedDist)}
+        </div>
         ${
           mv.fullscreen
             ? ''
@@ -1693,6 +1837,8 @@
       mv.clickOpensModal = e.target.checked;
     });
 
+    container.querySelectorAll('[data-map-pick]').forEach((el) => {
+      el.addEventListener('click', (e) => {
     // Wheel Zoom
     viewport.addEventListener('wheel', (e) => {
       e.preventDefault();
@@ -1814,6 +1960,10 @@
       const pinEl = e.target.closest('[data-map-entity-id]');
       if (pinEl) {
         e.stopPropagation();
+        state.mapSelectedId = el.getAttribute('data-map-pick');
+        const picked = lookupEntity(state.mapSelectedId);
+        document.getElementById('mapInspectorCard').innerHTML = renderMapInspectorHtml(picked ? picked.data : null);
+      });
         const id = pinEl.getAttribute('data-map-entity-id');
         if (e.shiftKey) {
           togglePin(id);
@@ -1840,6 +1990,7 @@
   }
 
   function renderMapInspectorHtml(item) {
+    if (!item) return '<p class="muted">Select a zone or pin on the map.</p>';
     if (!item) return '<p class="muted">Hover over any icon for quick stats, or click a district/pin to inspect.</p>';
     const isDistrict = DISTRICT_MAP.has(item.id);
     const shops = isDistrict ? CODEX.shops.filter((s) => s.districtId === item.id) : [];
@@ -1848,6 +1999,8 @@
     const hooks = isDistrict ? CODEX.adventureHooks.filter((h) => h.districtId === item.id) : [];
 
     return `
+      <div class="card-sub">${esc(item.ring || item.badge || item.type || 'Map Landmark')}</div>
+      <h2 class="card-title" style="font-size:1.3rem;">${esc(item.name)}</h2>
       <div class="card-sub">${esc(item.ring || item.badge || item.type || item.category || 'Map Location')}</div>
       <h2 class="card-title" style="font-size:1.25rem;">${esc(item.name)}</h2>
       ${item.epithet ? `<div class="muted small">${esc(item.epithet)}</div>` : ''}
